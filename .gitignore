@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Runtime uploads
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# CICFlowMeter runtime logs
+tools/CICFlowMeter/bin/logs/*
+!tools/CICFlowMeter/bin/logs/.gitkeep
+
+# OS
+Thumbs.db
+.DS_Store

@@ -1,0 +1,23 @@
+# ── Backend (FastAPI) ─────────────────────────────────────────────
+fastapi==0.111.0
+uvicorn[standard]==0.30.1
+python-multipart==0.0.9
+pydantic==2.7.1
+scipy
+numpy
+torch
+scikit-learn
+shap
+pandas
+joblib
+
+# ── PCAP -> Flow CSV conversion (Network IDS module) ──────────────
+# Conversion is handled by your validated Java CICFlowMeter build,
+# invoked via subprocess (see backend/ids/pcap_convert.py). Auto-detected
+# from tools/CICFlowMeter/ or CICFLOWMETER_JAVA_HOME — see README.md.
+# No PCAP-parsing Python package is required for this step.
+
+# ── Frontend (Streamlit) ───────────────────────────────────────────
+streamlit==1.35.0
+plotly==5.22.0
+requests

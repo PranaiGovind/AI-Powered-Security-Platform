@@ -1,0 +1,31 @@
+{
+  "feature_columns": [
+    "query_length",
+    "special_char_count",
+    "sql_keyword_count",
+    "comment_count",
+    "digit_count",
+    "tautology",
+    "stacked_queries",
+    "hex_encoding",
+    "excessive_whitespace",
+    "time_based_blind",
+    "blind_extraction",
+    "type_conversion_obfuscation",
+    "multiple_quotes",
+    "encoding_functions",
+    "or_tautology",
+    "query_entropy",
+    "dangerous_command_count",
+    "parentheses_count",
+    "union_based_sqli",
+    "avg_word_length"
+  ],
+  "threshold": 0.19313231110572815,
+  "training_date": "2026-03-23T08:59:19.601365",
+  "dataset_size": 30905,
+  "test_accuracy_ae": 0.9223468507333908,
+  "test_accuracy_rf": 0.9956859361518551,
+  "roc_auc_ae": 0.9615187838400833,
+  "roc_auc_rf": 0.9995878837626202
+}
