@@ -11,15 +11,18 @@ Terminal 2 — frontend (open a new terminal, from the project root):
 Backend API docs: http://localhost:8000/docs
 Frontend dashboard: http://localhost:8501
 
-Note (Network IDS / PCAP upload only): PCAP conversion runs your built Java
-CICFlowMeter tool via subprocess. Easiest setup: drop your built
-distribution into tools/CICFlowMeter/ (so it contains
-tools/CICFlowMeter/bin/cfm.bat) — auto-detected, no config needed.
-Alternatively, set CICFLOWMETER_JAVA_HOME (or CICFLOWMETER_JAVA_BIN)
-before starting the backend to point at a build kept elsewhere. See
-README.md for details.
+Note (Network IDS / PCAP upload only):
 
-    # Windows (PowerShell), before starting uvicorn:
+The project already includes the required Java CICFlowMeter distribution under
+tools/CICFlowMeter/. The backend automatically detects this bundled installation,
+so no additional configuration is required.
+
+If you prefer to use a different CICFlowMeter installation, set
+CICFLOWMETER_JAVA_HOME (or CICFLOWMETER_JAVA_BIN) before starting the backend.
+
+    # Windows (PowerShell)
     $env:CICFLOWMETER_JAVA_HOME = "C:\path\to\CICFlowMeter"
 
-Flow CSV upload does not need any of this — only raw .pcap upload does.
+Flow CSV upload does not require CICFlowMeter. Only raw .pcap upload depends
+on it. Java and Npcap must still be installed on the system. See README.md
+for complete setup instructions.

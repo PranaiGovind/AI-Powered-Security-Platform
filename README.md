@@ -25,7 +25,7 @@ switcher to move between modules.
 - Session history with a risk-over-time chart
 
 **Network Intrusion Detection**
-- Raw PCAP upload, auto-converted to flows via a bundled/self-detected
+- Raw PCAP upload with automatic flow extraction using the bundled Java CICFlowMeter
   Java CICFlowMeter — no manual conversion step required
 - Direct Flow CSV upload for data already in flow form
 - **Network security analytics dashboard**, not just a single label:
@@ -80,11 +80,19 @@ ai_security_platform/
 ├── frontend/
 │   └── app.py                  ← Streamlit dashboard (module switcher + both UIs)
 ├── tools/
-│   └── CICFlowMeter/           ← optional: drop your built Java CICFlowMeter here
-│                                  (auto-detected, no config needed — see Step 4)
+│   └── CICFlowMeter/           ← Bundled Java CICFlowMeter (auto-detected)
+│                                  
 ├── requirements.txt
 ├── run.txt
-└── README.md
+├── docs
+│   └── screenshots
+│       ├── sqli_detection.png
+│       ├── sqli_explanation.png
+│       ├── ids_dashboard.png
+│       ├── ids_pcap_upload.png
+│       └── ids_results.png
+│
+├── README.md
 ```
 
 ---
@@ -120,68 +128,65 @@ During installation, enable **"Install Npcap in WinPcap API-compatible Mode."**
 
 ---
 
-## Step 4 — Set up CICFlowMeter
+## Step 4 — CICFlowMeter (Already Included)
 
-Build or download the official Java CICFlowMeter distribution, then copy
-the runnable distribution into the project:
+This project already includes the required **Java CICFlowMeter** distribution
+under:
 
-```
-ai_security_platform/
-├── backend/
-├── frontend/
-├── tools/
-│   └── CICFlowMeter/
-│       ├── bin/
-│       │   ├── cfm.bat
-│       │   └── ...
-│       ├── lib/
-│       ├── LICENSE.txt
-│       └── README.md
+```text
+tools/
+└── CICFlowMeter/
+    ├── bin/
+    ├── lib/
+    ├── LICENSE.txt
+    └── README.md
 ```
 
-The backend automatically detects this location — **no environment
-variables required** when CICFlowMeter is placed inside `tools/CICFlowMeter`.
+The backend automatically detects this bundled installation, so **no additional
+configuration or environment variables are required**.
 
-### Optional: use a custom CICFlowMeter location
+If you keep the project structure unchanged, PCAP upload works out of the box
+(after installing Java and Npcap).
 
-If you'd rather keep CICFlowMeter outside the project, set an environment
-variable instead (this takes priority over the bundled folder):
+### Optional: Use your own CICFlowMeter installation
+
+If you prefer to use a different CICFlowMeter installation, set one of the
+following environment variables.
+
+Windows (Command Prompt):
+
+```cmd
+set CICFLOWMETER_JAVA_HOME=C:\path\to\CICFlowMeter
+```
+
+Windows (PowerShell):
+
+```powershell
+$env:CICFLOWMETER_JAVA_HOME="C:\path\to\CICFlowMeter"
+```
+
+Linux/macOS:
 
 ```bash
-# Windows (cmd)
-set CICFLOWMETER_JAVA_HOME=C:\path\to\CICFlowMeter
-
-# Windows (PowerShell)
-$env:CICFLOWMETER_JAVA_HOME = "C:\path\to\CICFlowMeter"
-
-# Linux/Mac
 export CICFLOWMETER_JAVA_HOME=/path/to/CICFlowMeter
 ```
 
-The directory should contain `bin/cfm.bat` (or `bin/cfm.sh` on Linux/Mac).
+The backend searches for CICFlowMeter in the following order:
 
-### Additional optional configuration
+1. `CICFLOWMETER_JAVA_BIN`
+2. `CICFLOWMETER_JAVA_HOME`
+3. Bundled `tools/CICFlowMeter/`
+4. Otherwise PCAP conversion is disabled, while Flow CSV upload continues to work.
 
-Only needed for advanced setups:
+### Optional Advanced Configuration
 
 | Variable | Purpose |
-|----------|---------|
-| `CICFLOWMETER_JAVA_BIN` | Direct path to `cfm.bat`/`cfm.sh`. Takes priority over everything else. |
+|-----------|---------|
+| `CICFLOWMETER_JAVA_BIN` | Direct path to `cfm.bat` or `cfm.sh`. |
 | `CICFLOWMETER_JAVA_CWD` | Working directory used when launching CICFlowMeter. |
-| `CICFLOWMETER_EXTRA_PATH` | Extra `PATH` entries for locating native libraries (Npcap). |
+| `CICFLOWMETER_EXTRA_PATH` | Additional PATH entries for locating native libraries (Npcap). |
 
-On Windows, `C:\Windows\System32\Npcap` and `C:\Program Files\Npcap` are
-auto-detected, so `CICFLOWMETER_EXTRA_PATH` is rarely needed — it exists
-for non-standard Npcap installs.
-
-If none of this is configured, PCAP upload returns a clear setup message —
-**Flow CSV upload always works regardless**, since it doesn't need
-CICFlowMeter at all. If conversion is configured but fails, the error
-includes the exact command, working directory, return code, and full
-stdout/stderr from the Java process, so the real underlying error is
-visible instead of a generic failure message.
-
----
+Most users **do not need to configure any of these**.
 
 ## Step 5 — Start the FastAPI backend
 
@@ -288,12 +293,14 @@ FastAPI Backend (backend/main.py)
 Raw packet captures don't map directly onto the model's flow-level features,
 so PCAP uploads go through a conversion step before scoring:
 
-1. The uploaded `.pcap`/`.pcapng` is saved to a temp directory.
-2. `backend/ids/pcap_convert.py` locates your **Java CICFlowMeter** build,
-   checking in order: `CICFLOWMETER_JAVA_BIN` → `CICFLOWMETER_JAVA_HOME` →
-   the bundled `tools/CICFlowMeter/` folder (auto-detected, no config
-   needed) → otherwise, PCAP conversion is reported unavailable and the
-   upload returns a clear setup message.
+1. The uploaded `.pcap` is saved to a temp directory.
+2. `backend/ids/pcap_convert.py` automatically locates the **Java CICFlowMeter**
+   executable in the following order:
+   `CICFLOWMETER_JAVA_BIN` → `CICFLOWMETER_JAVA_HOME` → the bundled
+   `tools/CICFlowMeter/` directory (auto-detected, no configuration required).
+   If none of these are available, PCAP conversion is disabled and the upload
+   returns a clear setup message, while **Flow CSV upload continues to work
+   normally**.
 3. Whichever one is found is invoked via subprocess — the same validated
    pipeline you already tested standalone: `cfm <input folder> <output
    folder>`, producing `<filename>_Flow.csv`.
@@ -309,45 +316,55 @@ CSV path — no conversion step, no Java dependency.
 
 ---
 
-## Viva / demo talking points
+---
 
-**SQL Injection module**
-- **Why a hybrid model?** The autoencoder detects *unknown* attack patterns
-  (zero-day) because it learned "normal". The RF catches known patterns with
-  high precision. Together they cover each other's blind spots.
-- **Why SHAP?** Black-box models are not acceptable in security systems.
-  SHAP gives per-prediction explanations that an analyst can verify.
-- **Threshold selection:** the F1-optimal threshold from the validation
-  Precision-Recall curve is used rather than a fixed 0.5, because in
-  security, recall (catching attacks) matters more than precision.
+# Application Screenshots
 
-**Network IDS module**
-- **Why flow-level features instead of raw packets?** Individual packets
-  don't carry enough context to distinguish attack types; flow statistics
-  (duration, packet size distributions, inter-arrival times, flag counts)
-  capture the *behavior* of a connection, which is what generalizes across
-  attack variants.
-- **Why 12 classes instead of binary?** A SOC analyst needs to know *what
-  kind* of attack it is (DoS vs. brute-force vs. infiltration) to respond
-  correctly, not just that "something is wrong".
-- **Why support both PCAP and CSV upload?** PCAP is what you actually
-  capture off the wire; CSV is what most existing pipelines and datasets
-  already provide. Supporting both means the model integrates into either
-  workflow without forcing a specific tool choice on the user.
-- **Why an analytics dashboard instead of a single predicted label?**
-  Testing against real-world traffic (both genuine malware captures and a
-  real DoS GoldenEye attack) showed the model achieves ~99.98% accuracy on
-  held-out CSE-CIC-IDS2018 data, but its top-1 label becomes unreliable on
-  traffic outside that exact training distribution — confidence drops to
-  25–50%, and "Infiltration" (the training set's most structurally subtle
-  class) tends to win close calls against Benign regardless of the actual
-  attack type. Full per-class probability inspection confirmed this isn't
-  a pipeline bug: even a hand-built, textbook-benign synthetic flow shows
-  the same Benign-vs-Infiltration near-tie. Rather than present a
-  single, sometimes-misleading label with false confidence, the dashboard
-  surfaces risk scoring, traffic behaviour statistics, rule-based
-  indicators, and the full aggregate class distribution — giving an
-  analyst the same underlying signal without collapsing it into one
-  number. This is also a fair, honest reflection of a well-documented
-  limitation in IDS research: models trained purely on CIC-style
-  synthetic benchmarks don't generalize cleanly to real-world traffic.
+## 1. SQL Injection Detection
+
+The SQL Injection Detection module analyzes user-provided SQL queries using a hybrid Autoencoder and Random Forest model. It provides risk assessment, model confidence, and explainable predictions through SHAP feature importance.
+
+![SQL Injection Detection](docs/screenshots/sqli_detection.png)
+
+---
+
+## 2. SQL Injection Explainability
+
+After analysis, the platform displays the prediction confidence, anomaly score, detected attack patterns, model verdicts, and SHAP-based feature contributions to help analysts understand why a query was classified as malicious.
+
+![SQL Injection Explainability](docs/screenshots/sqli_explanation.png)
+
+---
+
+## 3. Network Intrusion Detection
+
+The Network IDS module allows users to upload either a raw PCAP capture or a Flow CSV generated by CICFlowMeter for traffic analysis.
+
+![Network IDS Dashboard](docs/screenshots/ids_dashboard.png)
+
+---
+
+## 4. PCAP Upload
+
+Uploaded PCAP files are automatically converted into network flows using the bundled Java CICFlowMeter before feature extraction and machine learning inference.
+
+![PCAP Upload](docs/screenshots/ids_pcap_upload.png)
+
+---
+
+## 5. Network Traffic Analytics
+
+Instead of displaying only a predicted attack label, the platform presents a comprehensive traffic behaviour analysis, including:
+
+- Overall network risk score
+- Benign vs suspicious flow statistics
+- Traffic behaviour summary
+- Network behaviour indicators
+- Aggregate attack likelihood distribution
+- Global Random Forest feature importance
+
+This provides analysts with a richer understanding of network activity rather than relying on a single attack prediction.
+
+![Network Traffic Analytics](docs/screenshots/ids_results.png)
+
+---

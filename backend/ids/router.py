@@ -135,9 +135,9 @@ async def predict_csv(file: UploadFile = File(...)):
 
 @router.post("/predict-pcap")
 async def predict_pcap(file: UploadFile = File(...)):
-    """Upload a raw .pcap/.pcapng file — converted to flows via CICFlowMeter, then scored."""
+    """Upload a raw .pcap file — converted to flows via CICFlowMeter, then scored."""
     if not file.filename.lower().endswith((".pcap", ".pcapng")):
-        raise HTTPException(status_code=400, detail="Please upload a .pcap or .pcapng file.")
+        raise HTTPException(status_code=400, detail="Please upload a .pcap or file.")
 
     raw = await file.read()
     temp_pcap = RESULTS_DIR / f"upload_{uuid.uuid4().hex[:8]}_{file.filename}"

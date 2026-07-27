@@ -709,12 +709,12 @@ else:
 
         upload_type = st.radio(
             "Input type",
-            ["PCAP file (.pcap / .pcapng)", "Flow CSV (already extracted)"],
+            ["PCAP file (.pcap)", "Flow CSV (already extracted)"],
             horizontal=True,
         )
 
         if upload_type.startswith("PCAP"):
-            uploaded = st.file_uploader("Upload a PCAP capture", type=["pcap", "pcapng"])
+            uploaded = st.file_uploader("Upload a PCAP capture", type=["pcap"])
             endpoint = "/ids/predict-pcap"
             content_type = "application/vnd.tcpdump.pcap"
         else:
