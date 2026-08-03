@@ -338,7 +338,7 @@ The SQL Injection Detection module analyzes user-provided SQL queries using a hy
 
 After analysis, the platform displays the prediction confidence, anomaly score, detected attack patterns, model verdicts, and SHAP-based feature contributions to help analysts understand why a query was classified as malicious.
 
-![SQL Injection Explainability](docs/screenshots/sqli-explanation.png)
+![SQL Injection Explainability](docs/screenshots/sqli-explainability.png)
 
 ---
 
